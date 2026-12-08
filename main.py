@@ -1,6 +1,8 @@
+from pathlib import Path
+import pickle
+
 from fastapi import FastAPI
 from pydantic import BaseModel
-import pickle
 
 app = FastAPI()
 
@@ -14,7 +16,14 @@ class ModelInput(BaseModel):
     DiabetesPedigreeFunction: float
     Age: int
 
-model = pickle.load(open('diabetes_model.pkl', 'rb'))
+MODEL_PATH = Path(__file__).resolve().with_name('diabetes_model.pkl')
+with MODEL_PATH.open('rb') as model_file:
+    model = pickle.load(model_file)
+
+
+@app.get('/health')
+def health():
+    return {'status': 'ok', 'service': 'diabetes-api'}
 
 @app.post("/diabetes_prediction")
 def diabetes_pred(input_parameters: ModelInput):
